@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crazy Sunday</title>
+<meta name="description" content="Cupões e sorteio Crazy Sunday do Casino de Tróia">
+<meta name="theme-color" content="#0e3b2c">
+<meta name="robots" content="noindex">
+<!-- Android / Chrome -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<!-- iPhone / iPad -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crazy Sunday">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#0e3b2c;overflow:hidden}
+  #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#0e3b2c}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 35%,#16573f,#0e3b2c 60%,#072519);color:#f3efe2;font:16px/1.4 Arial,Helvetica,sans-serif;text-align:center;padding:24px;transition:opacity .4s}
+  #splash img{width:120px;height:120px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #splash b{font-size:28px;color:#d6b25e}
+  #splash.off{opacity:0;pointer-events:none}
+  #lento{display:none;max-width:320px}
+  #lento a{display:inline-block;margin-top:10px;padding:12px 20px;border-radius:12px;background:#d6b25e;color:#1b1404;font-weight:bold;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icone-192.png" alt="">
+  <b>Crazy Sunday</b>
+  <span id="estado">A abrir…</span>
+  <div id="lento">A app está a demorar a abrir. Verifique a ligação à internet ou<br><a id="direto" href="#">abra diretamente</a></div>
+</div>
+<script>
+(function () {
+  /* ====== ÚNICA LINHA A ALTERAR: endereço /exec da aplicação Web do Apps Script ====== */
+  var APP_URL = 'COLE_AQUI_O_ENDERECO_EXEC';
+  /* ================================================================================== */
+
+  var splash = document.getElementById('splash');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)) {
+    document.getElementById('estado').textContent = 'Lançador por configurar: falta o endereço /exec no ficheiro index.html.';
+    return;
+  }
+  // ?k=CHAVE só no primeiro acesso das RP: passa para a app (que a guarda) e sai do endereço.
+  var k = (location.search.match(/[?&]k=([A-Za-z0-9]+)/) || [])[1] || '';
+  var src = APP_URL + '?p=app' + (k ? '&k=' + k : '');
+  if (k && history.replaceState) history.replaceState(null, '', location.pathname);
+  document.getElementById('direto').href = src;
+
+  var f = document.createElement('iframe');
+  f.id = 'app';
+  f.title = 'Crazy Sunday';
+  f.allow = 'clipboard-write';
+  f.src = src;
+  var pronto = false;
+  f.onload = function () { pronto = true; setTimeout(function () { splash.className = 'off'; }, 300); };
+  document.body.appendChild(f);
+  setTimeout(function () { if (!pronto) { document.getElementById('estado').style.display = 'none'; document.getElementById('lento').style.display = 'block'; } }, 12000);
+})();
+</script>
+</body>
+</html>
