@@ -65,7 +65,7 @@
   var src = APP_URL + '?p=app' + (k ? '&k=' + k : '');
   if (k && history.replaceState) history.replaceState(null, '', location.pathname);
   document.getElementById('direto').href = src;
-
+ 
   var f = document.createElement('iframe');
   f.id = 'app';
   f.title = 'Crazy Sunday';
