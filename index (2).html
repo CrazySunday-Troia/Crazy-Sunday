@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crazy Sunday</title>
+<meta name="description" content="Cupões e sorteio Crazy Sunday do Casino de Tróia">
+<meta name="theme-color" content="#0e3b2c">
+<meta name="robots" content="noindex">
+<!-- Android / Chrome -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<!-- iPhone / iPad -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crazy Sunday">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#0e3b2c;overflow:hidden}
+  #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#0e3b2c}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 35%,#16573f,#0e3b2c 60%,#072519);color:#f3efe2;font:16px/1.4 Arial,Helvetica,sans-serif;text-align:center;padding:24px;transition:opacity .4s}
+  #splash img{width:120px;height:120px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #splash b{font-size:28px;color:#d6b25e}
+  #splash.off{opacity:0;pointer-events:none}
+  #lento{display:none;max-width:320px}
+  #lento a{display:inline-block;margin-top:10px;padding:12px 20px;border-radius:12px;background:#d6b25e;color:#1b1404;font-weight:bold;text-decoration:none}
+  #inst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f3efe2;color:#13201b;font:15px/1.35 Arial,Helvetica,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  #inst img{width:40px;height:40px;border-radius:9px;flex:none}
+  #inst .t{flex:1}
+  #inst b{display:block}
+  #inst button{border:0;border-radius:10px;font:inherit;font-weight:bold;cursor:pointer}
+  #instOk{background:#0e3b2c;color:#fff;padding:10px 14px;min-height:44px}
+  #instX{background:none;font-size:22px;line-height:1;width:44px;height:44px;color:#5b6b64}
+</style>
+</head>
+<body>
+<div id="inst" role="dialog" aria-label="Instalar a app">
+  <img src="icone-192.png" alt="">
+  <div class="t"><b>Instalar Crazy Sunday</b><span id="instTxt"></span></div>
+  <button type="button" id="instOk" hidden>Instalar</button>
+  <button type="button" id="instX" aria-label="Fechar">×</button>
+</div>
+<div id="splash">
+  <img src="icone-192.png" alt="">
+  <b>Crazy Sunday</b>
+  <span id="estado">A abrir…</span>
+  <div id="lento">A app está a demorar a abrir. Verifique a ligação à internet ou<br><a id="direto" href="#">abra diretamente</a></div>
+</div>
+<script>
+(function () {
+  /* ====== ÚNICA LINHA A ALTERAR: endereço /exec da aplicação Web do Apps Script ====== */
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwHcjLzOLFwmRz1H4F02fztOw0ynH9TdxjBR9yhPViRYvfjnYWZyIopF7u-ZHJz5kI/exec';
+  /* ================================================================================== */
+
+  var splash = document.getElementById('splash');
+  // tolera espaços, ?p=app ou outros parâmetros e barra final coladas por engano
+  APP_URL = String(APP_URL).trim().replace(/[?#].*$/, '').replace(/\/+$/, '');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)) {
+    document.getElementById('estado').textContent = 'Lançador por configurar: falta o endereço /exec no ficheiro index.html.';
+    return;
+  }
+  // ?k=CHAVE só no primeiro acesso das RP: passa para a app (que a guarda) e sai do endereço.
+  var k = (location.search.match(/[?&]k=([A-Za-z0-9]+)/) || [])[1] || '';
+  var src = APP_URL + '?p=app' + (k ? '&k=' + k : '');
+  if (k && history.replaceState) history.replaceState(null, '', location.pathname);
+  document.getElementById('direto').href = src;
+
+  var f = document.createElement('iframe');
+  f.id = 'app';
+  f.title = 'Crazy Sunday';
+  f.allow = 'clipboard-write';
+  f.src = src;
+  var pronto = false;
+  f.onload = function () { pronto = true; setTimeout(function () { splash.className = 'off'; }, 300); };
+  document.body.appendChild(f);
+
+  /* ---------- convite para instalar no ecrã principal ---------- */
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var dentroDeApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua));
+  var fechado = false; try { fechado = localStorage.getItem('cs_inst_off') === '1'; } catch (e) {}
+  var pedido = null, bar = document.getElementById('inst'), txt = document.getElementById('instTxt'), ok = document.getElementById('instOk');
+  function mostra(t, botao) { txt.textContent = t; ok.hidden = !botao; bar.style.display = 'flex'; }
+  document.getElementById('instX').onclick = function () { bar.style.display = 'none'; try { localStorage.setItem('cs_inst_off', '1'); } catch (e) {} };
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); pedido = e;
+    if (!instalada && !fechado) mostra('Fica no ecrã principal, com o logótipo, e abre em ecrã inteiro.', true);
+  });
+  ok.onclick = function () { if (!pedido) return; pedido.prompt(); pedido.userChoice.then(function () { pedido = null; bar.style.display = 'none'; }); };
+  window.addEventListener('appinstalled', function () { bar.style.display = 'none'; });
+  if (!instalada && !fechado) setTimeout(function () {
+    if (pedido) return;
+    if (dentroDeApp) mostra(ios ? 'Abra este link no Safari: toque em … ou ⋯ e escolha «Abrir no Safari».' : 'Abra este link no Chrome: toque em ⋮ e escolha «Abrir no Chrome».', false);
+    else if (ios) mostra('Toque em Partilhar (□↑) e depois em «Adicionar ao ecrã principal».', false);
+    else mostra('Toque em ⋮ e depois em «Instalar app» ou «Adicionar ao ecrã principal».', false);
+  }, 2500);
+  setTimeout(function () { if (!pronto) { document.getElementById('estado').style.display = 'none'; document.getElementById('lento').style.display = 'block'; } }, 12000);
+})();
+</script>
+</body>
+</html>
